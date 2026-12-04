@@ -1,0 +1,906 @@
+/* ============================================================
+   hero-slider.css  – Total Gaming Esports Dynamic Hero Slider
+   Theme: Black + Gold + Premium Esports (The Black Fleet)
+   ============================================================ */
+
+/* ── Reset & Base ── */
+#hero-slider {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    min-height: 560px;
+    overflow: hidden;
+    background: #0a0a0c;
+    user-select: none;
+}
+
+/* ── Slides Track ── */
+.hs-track {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+/* ── Individual Slide ── */
+.hs-slide {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.85s cubic-bezier(0.4, 0, 0.2, 1),
+                visibility 0.85s;
+    z-index: 1;
+}
+.hs-slide.hs-active {
+    opacity: 1;
+    visibility: visible;
+    z-index: 2;
+}
+.hs-slide.hs-prev {
+    opacity: 0;
+    z-index: 3;
+}
+
+/* ── Background Image ── */
+.hs-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    transform: scale(1.04);
+    transition: transform 6s ease-out;
+    will-change: transform;
+}
+.hs-slide.hs-active .hs-bg {
+    transform: scale(1);
+}
+
+/* ── Dark Overlay ── */
+.hs-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        135deg,
+        rgba(0, 0, 0, var(--hs-overlay, 0.55)) 0%,
+        rgba(0, 0, 0, calc(var(--hs-overlay, 0.55) * 0.6)) 60%,
+        rgba(0, 0, 0, 0.2) 100%
+    );
+    z-index: 2;
+}
+
+/* Edge vignette for cinematic look */
+.hs-slide::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.5) 100%);
+    z-index: 2;
+    pointer-events: none;
+}
+
+/* Bottom fade */
+.hs-slide::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 200px;
+    background: linear-gradient(to top, #0a0a0c 0%, transparent 100%);
+    z-index: 3;
+    pointer-events: none;
+}
+
+/* ── Player PNG Overlay ── */
+.hs-player {
+    position: absolute;
+    bottom: 0;
+    height: 90%;
+    max-height: 820px;
+    z-index: 4;
+    pointer-events: none;
+    object-fit: contain;
+    filter: drop-shadow(-8px 0 40px rgba(0,0,0,0.6));
+    transform: translateX(60px);
+    opacity: 0;
+    transition: transform 0.9s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.3s,
+                opacity 0.7s ease 0.3s;
+}
+.hs-slide.hs-active .hs-player {
+    transform: translateX(0);
+    opacity: 1;
+}
+.hs-player-left   { left: 5%; }
+.hs-player-center { left: 50%; transform: translateX(-50%); }
+.hs-player-right  { right: 5%; }
+.hs-slide.hs-active .hs-player-right  { transform: translateX(0); }
+.hs-slide.hs-active .hs-player-center { transform: translateX(-50%); }
+
+/* ── Content Panel ── */
+.hs-content {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    padding: 0 clamp(24px, 6vw, 120px);
+    padding-top: 80px; /* nav clearance */
+}
+
+.hs-content-inner {
+    max-width: 680px;
+    width: 100%;
+}
+
+/* Text alignment variants */
+.hs-align-center .hs-content { justify-content: center; text-align: center; }
+.hs-align-center .hs-content-inner { text-align: center; }
+.hs-align-right  .hs-content { justify-content: flex-end; }
+.hs-align-right  .hs-content-inner { text-align: right; }
+
+/* ── Badge ── */
+.hs-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 14px;
+    border-radius: 3px;
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+    position: relative;
+    overflow: hidden;
+}
+.hs-badge::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
+    transform: translateX(-100%);
+    animation: badgeShine 2.5s ease infinite;
+}
+@keyframes badgeShine {
+    0%   { transform: translateX(-100%); }
+    50%  { transform: translateX(100%); }
+    100% { transform: translateX(100%); }
+}
+.hs-badge-CHAMPION   { background: linear-gradient(135deg, #F5C542, #D5A72B); color: #0a0a0c; }
+.hs-badge-TOURNAMENT { background: linear-gradient(135deg, #C0392B, #8B0000); color: #fff; }
+.hs-badge-LIVE       { background: linear-gradient(135deg, #E74C3C, #C0392B); color: #fff; }
+.hs-badge-NEW        { background: linear-gradient(135deg, #27AE60, #1A7A43); color: #fff; }
+.hs-badge-MERCH      { background: linear-gradient(135deg, #F5C542, #D5A72B); color: #0a0a0c; }
+.hs-badge-EVENT      { background: linear-gradient(135deg, #8E44AD, #6C3483); color: #fff; }
+
+.hs-badge-LIVE .hs-badge-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #fff;
+    animation: livePulse 1.2s ease infinite;
+}
+@keyframes livePulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%       { opacity: 0.4; transform: scale(0.6); }
+}
+
+/* ── Title ── */
+.hs-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.6rem, 7vw, 7rem);
+    line-height: 0.93;
+    letter-spacing: 0.03em;
+    color: #ffffff;
+    margin: 0 0 14px;
+    text-shadow: 0 2px 30px rgba(0,0,0,0.5);
+}
+.hs-title span {
+    color: #F5C542;
+    display: inline;
+}
+
+/* ── Subtitle ── */
+.hs-subtitle {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(1rem, 2.5vw, 1.8rem);
+    letter-spacing: 0.25em;
+    color: #F5C542;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+}
+
+/* ── Description ── */
+.hs-desc {
+    font-family: 'Outfit', sans-serif;
+    font-size: clamp(0.85rem, 1.5vw, 1.05rem);
+    color: rgba(255,255,255,0.72);
+    line-height: 1.65;
+    max-width: 520px;
+    margin-bottom: 36px;
+}
+.hs-align-center .hs-desc { margin-left: auto; margin-right: auto; }
+
+/* ── Buttons ── */
+.hs-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+}
+.hs-align-center .hs-btns { justify-content: center; }
+.hs-align-right  .hs-btns { justify-content: flex-end; }
+
+.hs-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 32px;
+    border-radius: 3px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.28s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    position: relative;
+    overflow: hidden;
+}
+.hs-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0);
+    transition: background 0.28s;
+}
+.hs-btn:hover::after { background: rgba(255,255,255,0.08); }
+
+/* Primary – Gold Filled */
+.hs-btn-primary {
+    background: linear-gradient(135deg, #F5C542, #D5A72B);
+    color: #0a0a0c;
+    border: 2px solid transparent;
+    box-shadow: 0 4px 24px rgba(245,197,66,0.25);
+}
+.hs-btn-primary:hover {
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 8px 36px rgba(245,197,66,0.45);
+}
+
+/* Secondary – Gold Outline */
+.hs-btn-secondary {
+    background: transparent;
+    color: #F5C542;
+    border: 2px solid #F5C542;
+}
+.hs-btn-secondary:hover {
+    background: rgba(245,197,66,0.1);
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 0 24px rgba(245,197,66,0.2), inset 0 0 12px rgba(245,197,66,0.05);
+}
+
+/* ── Text Animations ── */
+
+/* fade-up (default) */
+.hs-anim-fade-up .hs-badge,
+.hs-anim-fade-up .hs-title,
+.hs-anim-fade-up .hs-subtitle,
+.hs-anim-fade-up .hs-desc,
+.hs-anim-fade-up .hs-btns {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+/* slide-left */
+.hs-anim-slide-left .hs-badge,
+.hs-anim-slide-left .hs-title,
+.hs-anim-slide-left .hs-subtitle,
+.hs-anim-slide-left .hs-desc,
+.hs-anim-slide-left .hs-btns {
+    opacity: 0;
+    transform: translateX(-50px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+/* slide-right */
+.hs-anim-slide-right .hs-badge,
+.hs-anim-slide-right .hs-title,
+.hs-anim-slide-right .hs-subtitle,
+.hs-anim-slide-right .hs-desc,
+.hs-anim-slide-right .hs-btns {
+    opacity: 0;
+    transform: translateX(50px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+/* zoom */
+.hs-anim-zoom .hs-badge,
+.hs-anim-zoom .hs-title,
+.hs-anim-zoom .hs-subtitle,
+.hs-anim-zoom .hs-desc,
+.hs-anim-zoom .hs-btns {
+    opacity: 0;
+    transform: scale(0.85);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+/* Active state – all animations reset to visible */
+.hs-slide.hs-active .hs-badge,
+.hs-slide.hs-active .hs-title,
+.hs-slide.hs-active .hs-subtitle,
+.hs-slide.hs-active .hs-desc,
+.hs-slide.hs-active .hs-btns {
+    opacity: 1;
+    transform: none;
+}
+
+/* Sequential delays */
+.hs-slide.hs-active .hs-badge    { transition-delay: 0.20s; }
+.hs-slide.hs-active .hs-subtitle { transition-delay: 0.30s; }
+.hs-slide.hs-active .hs-title    { transition-delay: 0.40s; }
+.hs-slide.hs-active .hs-desc     { transition-delay: 0.55s; }
+.hs-slide.hs-active .hs-btns     { transition-delay: 0.70s; }
+
+/* ── Typewriter Animation ── */
+.hs-typewriter {
+    overflow: hidden;
+    white-space: nowrap;
+    border-right: 3px solid #F5C542;
+    width: 0;
+}
+.hs-slide.hs-active .hs-typewriter {
+    animation: typewriter 1.8s steps(30, end) 0.4s forwards,
+               blinkCaret 0.75s step-end 2.2s 4;
+}
+@keyframes typewriter {
+    from { width: 0; }
+    to   { width: 100%; }
+}
+@keyframes blinkCaret {
+    0%, 100% { border-color: #F5C542; }
+    50%       { border-color: transparent; }
+}
+
+/* ── Progress Bar ── */
+.hs-progress {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #F5C542, #D5A72B);
+    z-index: 10;
+    transform-origin: left;
+    transform: scaleX(0);
+    box-shadow: 0 0 10px rgba(245,197,66,0.6);
+}
+.hs-progress.hs-running {
+    animation: progressBar var(--hs-duration, 5s) linear forwards;
+}
+@keyframes progressBar {
+    from { transform: scaleX(0); }
+    to   { transform: scaleX(1); }
+}
+
+/* ── Navigation Arrows ── */
+.hs-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 10;
+    width: 52px;
+    height: 52px;
+    border: 1.5px solid rgba(245,197,66,0.35);
+    background: rgba(10,10,12,0.55);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #F5C542;
+    font-size: 1rem;
+    transition: all 0.25s ease;
+    outline: none;
+}
+.hs-arrow:hover {
+    background: rgba(245,197,66,0.15);
+    border-color: #F5C542;
+    box-shadow: 0 0 20px rgba(245,197,66,0.3);
+    transform: translateY(-50%) scale(1.1);
+}
+.hs-arrow-prev { left: 24px; }
+.hs-arrow-next { right: 24px; }
+
+/* ── Navigation Dots ── */
+.hs-dots {
+    position: absolute;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+.hs-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    transition: all 0.3s ease;
+    position: relative;
+}
+.hs-dot::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 1.5px solid transparent;
+    transition: border-color 0.3s;
+}
+.hs-dot.hs-dot-active {
+    background: #F5C542;
+    transform: scale(1.3);
+    box-shadow: 0 0 8px rgba(245,197,66,0.6);
+}
+.hs-dot.hs-dot-active::before { border-color: rgba(245,197,66,0.4); }
+.hs-dot:hover { background: rgba(245,197,66,0.6); }
+
+/* ── Slide Counter ── */
+.hs-counter {
+    position: absolute;
+    bottom: 30px;
+    right: 80px;
+    z-index: 10;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.15em;
+    color: rgba(255,255,255,0.35);
+    pointer-events: none;
+}
+.hs-counter .hs-counter-current { color: #F5C542; font-size: 1.5rem; }
+
+/* ── Scroll Indicator ── */
+.hs-scroll {
+    position: absolute;
+    bottom: 32px;
+    left: 48px;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    opacity: 0.6;
+    transition: opacity 0.3s;
+}
+.hs-scroll:hover { opacity: 1; }
+.hs-scroll-mouse {
+    width: 22px;
+    height: 36px;
+    border: 2px solid rgba(245,197,66,0.6);
+    border-radius: 11px;
+    position: relative;
+}
+.hs-scroll-mouse::after {
+    content: '';
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 3px;
+    height: 7px;
+    background: #F5C542;
+    border-radius: 2px;
+    animation: scrollBounce 1.8s ease infinite;
+}
+@keyframes scrollBounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); opacity: 1; }
+    60%       { transform: translateX(-50%) translateY(10px); opacity: 0.3; }
+}
+.hs-scroll span {
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.55rem;
+    font-weight: 700;
+    letter-spacing: 0.25em;
+    color: rgba(255,255,255,0.5);
+    text-transform: uppercase;
+}
+
+/* ── Placeholder Gradient (when no image uploaded yet) ── */
+.hs-bg-placeholder {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, #0a0a0c 0%, #141416 40%, #1a1a1e 70%, #0a0a0c 100%);
+}
+.hs-bg-placeholder::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse 60% 50% at 30% 50%, rgba(245,197,66,0.06) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 60% at 80% 50%, rgba(245,197,66,0.04) 0%, transparent 60%);
+}
+
+/* Grid pattern overlay on placeholder */
+.hs-bg-placeholder::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(245,197,66,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(245,197,66,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+}
+
+/* ── No Slides Fallback ── */
+.hs-empty {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    background: linear-gradient(135deg, #0a0a0c, #141416);
+    color: rgba(255,255,255,0.4);
+    font-family: 'Outfit', sans-serif;
+    text-align: center;
+    padding: 40px;
+}
+.hs-empty i { font-size: 3rem; color: rgba(245,197,66,0.3); }
+.hs-empty h3 { font-family: 'Bebas Neue'; font-size: 2rem; color: rgba(255,255,255,0.6); letter-spacing: 0.1em; }
+.hs-empty p  { font-size: 0.9rem; max-width: 340px; }
+
+/* ═══════════════════════════════════════════════════════
+   RESPONSIVE – DESKTOP ADJUSTMENTS
+   ═══════════════════════════════════════════════════════ */
+@media (max-width: 1024px) {
+    .hs-counter { right: 24px; }
+    .hs-title   { font-size: clamp(2.2rem, 6vw, 4.5rem); }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   MOBILE HERO BANNER – PREMIUM ESPORTS OVERLAY LAYOUT
+   ───────────────────────────────────────────────────────────────
+   Architecture: Absolute content overlay over 100% uncropped image.
+   • Image remains fully visible & uncropped (intrinsic height)
+   • Content overlays lower-middle area using absolute positioning
+   • Subtle dark gradient (35%–50% opacity) for high contrast
+   • Vertical layout: Badge → Title → Subtitle → CTA Buttons → Dots
+   • Tested on: 320, 360, 375, 390, 412, 414, 430, 480px
+   ═══════════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+
+    /* ── 1. Hero Container & Track ───────────────────────────── */
+    #hero-slider {
+        height: auto !important;
+        min-height: unset !important;
+        overflow: hidden !important;
+        background: #0a0a0c !important;
+        position: relative !important;
+    }
+
+    #hero-canvas {
+        display: none !important;
+    }
+
+    .hs-track {
+        position: relative !important;
+        height: auto !important;
+        width: 100% !important;
+        display: block !important;
+    }
+
+    /* ── 2. Slides ───────────────────────────────────────────── */
+    .hs-slide {
+        position: absolute !important;
+        inset: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+        display: block !important;
+    }
+
+    .hs-slide.hs-active {
+        position: relative !important;
+        inset: unset !important;
+        display: block !important;
+        width: 100% !important;
+        height: auto !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        pointer-events: auto !important;
+    }
+
+    .hs-slide.hs-prev {
+        position: absolute !important;
+        inset: 0 !important;
+        height: 100% !important;
+        opacity: 0 !important;
+        visibility: hidden !important;
+        z-index: 0 !important;
+    }
+
+    /* Disable desktop edge vignette pseudo elements */
+    .hs-slide::before,
+    .hs-slide::after {
+        display: none !important;
+        content: none !important;
+    }
+
+    /* ── 3. Picture & Image – Zero Crop / Zoom ────────────────── */
+    .hs-slide.hs-active picture {
+        display: block !important;
+        width: 100% !important;
+        line-height: 0 !important;
+        position: relative !important;
+    }
+
+    .hs-slide.hs-active picture img.hs-bg,
+    .hs-slide.hs-active .hs-bg {
+        position: relative !important;
+        inset: unset !important;
+        display: block !important;
+        width: 100% !important;
+        height: auto !important;
+        max-width: 100% !important;
+        object-fit: contain !important;
+        object-position: center center !important;
+        transform: none !important;
+        transition: none !important;
+        will-change: auto !important;
+    }
+
+    /* ── 4. Subtle Dark Gradient Overlay (35%–50% Opacity) ────── */
+    .hs-overlay {
+        display: block !important;
+        position: absolute !important;
+        inset: 0 !important;
+        background: linear-gradient(
+            to top,
+            rgba(10, 10, 12, 0.95) 0%,
+            rgba(10, 10, 12, 0.7) 40%,
+            rgba(10, 10, 12, 0.25) 75%,
+            transparent 100%
+        ) !important;
+        opacity: 0.45 !important; /* Kept strictly within 35% - 50% */
+        pointer-events: none !important;
+        z-index: 2 !important;
+    }
+
+    /* Hide desktop player overlay PNG on mobile */
+    .hs-player {
+        display: none !important;
+    }
+
+    /* ── 5. Hero Content Area – Absolute Positioning over Image ─ */
+    .hs-content {
+        position: absolute !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        top: auto !important;
+        width: 100% !important;
+        height: auto !important;
+        z-index: 5 !important;
+        background: transparent !important;
+        padding: 24px 16px 42px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+        text-align: center !important;
+        pointer-events: none !important;
+        box-sizing: border-box !important;
+    }
+
+    /* Subtle backdrop glow right behind text */
+    .hs-content::before {
+        content: '' !important;
+        display: block !important;
+        position: absolute !important;
+        inset: 0 !important;
+        background: linear-gradient(
+            to top,
+            rgba(10, 10, 12, 0.92) 0%,
+            rgba(10, 10, 12, 0.55) 60%,
+            transparent 100%
+        ) !important;
+        opacity: 0.45 !important; /* Kept strictly within 35% - 50% */
+        pointer-events: none !important;
+        z-index: -1 !important;
+    }
+
+    .hs-content-inner {
+        max-width: 100% !important;
+        width: 100% !important;
+        text-align: center !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+        pointer-events: none !important;
+    }
+
+    .hs-align-center .hs-content,
+    .hs-align-right  .hs-content,
+    .hs-align-left   .hs-content {
+        align-items: center !important;
+        text-align: center !important;
+    }
+
+    .hs-align-center .hs-content-inner,
+    .hs-align-right  .hs-content-inner,
+    .hs-align-left   .hs-content-inner {
+        text-align: center !important;
+        align-items: center !important;
+    }
+
+    /* ── 6. Content Layout Order & Typography ────────────────── */
+    /* 1. Champion Badge */
+    .hs-badge {
+        order: 1 !important;
+        font-size: clamp(0.55rem, 2.2vw, 0.65rem) !important;
+        padding: 4px 12px !important;
+        margin-bottom: 8px !important;
+        align-self: center !important;
+        pointer-events: auto !important;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.5) !important;
+    }
+
+    /* 2. Main Title */
+    .hs-title {
+        order: 2 !important;
+        font-size: clamp(1.45rem, 5.8vw, 1.95rem) !important;
+        line-height: 1.05 !important;
+        margin: 0 0 4px !important;
+        text-align: center !important;
+        color: #ffffff !important;
+        text-shadow: 0 2px 16px rgba(0, 0, 0, 0.9), 0 0 8px rgba(0, 0, 0, 0.7) !important;
+        pointer-events: auto !important;
+    }
+
+    /* 3. Subtitle */
+    .hs-subtitle {
+        order: 3 !important;
+        font-size: clamp(0.65rem, 2.4vw, 0.75rem) !important;
+        letter-spacing: 0.16em !important;
+        margin-bottom: 12px !important;
+        text-align: center !important;
+        color: #F5C542 !important;
+        text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9) !important;
+        pointer-events: auto !important;
+    }
+
+    /* Description – hidden on mobile to protect artwork visibility */
+    .hs-desc {
+        display: none !important;
+    }
+
+    /* 4. CTA Buttons */
+    .hs-btns {
+        order: 4 !important;
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+        justify-content: center !important;
+        align-items: center !important;
+        width: 100% !important;
+        margin: 0 !important;
+        pointer-events: auto !important;
+    }
+
+    .hs-align-center .hs-btns,
+    .hs-align-right  .hs-btns,
+    .hs-align-left   .hs-btns {
+        justify-content: center !important;
+    }
+
+    .hs-btn {
+        flex: 0 1 auto !important;
+        min-height: 38px !important;
+        padding: 8px 16px !important;
+        font-size: clamp(0.65rem, 2.4vw, 0.75rem) !important;
+        letter-spacing: 0.1em !important;
+        border-radius: 4px !important;
+        pointer-events: auto !important;
+        box-shadow: 0 4px 14px rgba(0,0,0,0.6) !important;
+    }
+
+    /* ── 7. Pagination Dots – Bottom Center ──────────────────── */
+    .hs-dots {
+        position: absolute !important;
+        bottom: 12px !important;
+        left: 50% !important;
+        transform: translateX(-50%) !important;
+        z-index: 10 !important;
+        display: flex !important;
+        justify-content: center !important;
+        gap: 8px !important;
+        padding: 0 !important;
+        width: auto !important;
+        background: transparent !important;
+        pointer-events: auto !important;
+    }
+
+    .hs-dot {
+        width: 7px !important;
+        height: 7px !important;
+    }
+
+    /* Hide desktop controls */
+    .hs-arrow   { display: none !important; }
+    .hs-scroll  { display: none !important; }
+    .hs-counter { display: none !important; }
+
+    /* Progress bar */
+    .hs-progress {
+        position: absolute !important;
+        top: 0 !important;
+        bottom: unset !important;
+        left: 0 !important;
+        z-index: 20 !important;
+        height: 3px !important;
+    }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   FINE-TUNED MOBILE BREAKPOINTS (320px to 480px)
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── 320px – 359px (Small Devices: iPhone SE 1st gen, feature phones) ── */
+@media (max-width: 359px) {
+    .hs-content  { padding: 14px 10px 36px !important; }
+    .hs-badge    { font-size: 0.54rem !important; padding: 3px 8px !important; margin-bottom: 6px !important; }
+    .hs-title    { font-size: clamp(1.25rem, 6.2vw, 1.5rem) !important; margin-bottom: 2px !important; }
+    .hs-subtitle { font-size: 0.6rem !important; letter-spacing: 0.1em !important; margin-bottom: 8px !important; }
+    .hs-btn      { padding: 7px 12px !important; font-size: 0.63rem !important; min-height: 34px !important; }
+    .hs-dots     { bottom: 8px !important; }
+}
+
+/* ── 360px – 389px (Standard Mobile: 360px Android, 375px iPhone) ────── */
+@media (min-width: 360px) and (max-width: 389px) {
+    .hs-content  { padding: 18px 12px 38px !important; }
+    .hs-title    { font-size: clamp(1.4rem, 6vw, 1.7rem) !important; }
+    .hs-subtitle { font-size: 0.66rem !important; margin-bottom: 10px !important; }
+    .hs-btn      { padding: 8px 14px !important; font-size: 0.68rem !important; }
+    .hs-dots     { bottom: 10px !important; }
+}
+
+/* ── 390px – 429px (Modern Mobile: 390px, 412px, 414px) ─────────────── */
+@media (min-width: 390px) and (max-width: 429px) {
+    .hs-content  { padding: 22px 16px 40px !important; }
+    .hs-title    { font-size: clamp(1.55rem, 5.8vw, 1.85rem) !important; }
+    .hs-subtitle { font-size: 0.72rem !important; margin-bottom: 12px !important; }
+    .hs-btn      { padding: 9px 18px !important; font-size: 0.72rem !important; }
+    .hs-dots     { bottom: 12px !important; }
+}
+
+/* ── 430px – 480px (Plus/Max Mobile: 430px iPhone Pro Max, 480px) ───── */
+@media (min-width: 430px) and (max-width: 480px) {
+    .hs-content  { padding: 26px 20px 44px !important; }
+    .hs-title    { font-size: clamp(1.7rem, 5.5vw, 2.05rem) !important; }
+    .hs-subtitle { font-size: 0.75rem !important; margin-bottom: 14px !important; }
+    .hs-btn      { padding: 10px 20px !important; font-size: 0.76rem !important; }
+    .hs-dots     { bottom: 14px !important; }
+}
+
+
+
+
+

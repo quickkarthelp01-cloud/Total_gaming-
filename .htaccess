@@ -1,0 +1,72 @@
+Options -Indexes
+RewriteEngine On
+RewriteBase /TG/
+
+# Custom Error Pages
+ErrorDocument 404 /TG/404.php
+ErrorDocument 500 /TG/500.php
+
+# Security Headers
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set X-XSS-Protection "1; mode=block"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Clean URL Rewrites
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+RewriteRule ^about/?$ about.php [L,QSA]
+RewriteRule ^team/?$ team.php [L,QSA]
+RewriteRule ^freefire/?$ freefire.php [L,QSA]
+RewriteRule ^bgmi/?$ bgmi.php [L,QSA]
+RewriteRule ^moba/?$ moba.php [L,QSA]
+RewriteRule ^achievements/?$ achievements.php [L,QSA]
+RewriteRule ^store/?$ store.php [L,QSA]
+RewriteRule ^store/([a-zA-Z0-9\-]+)/?$ product.php?slug=$1 [L,QSA]
+RewriteRule ^product/([0-9]+)/?$ product.php?id=$1 [L,QSA]
+RewriteRule ^player/([a-zA-Z0-9\-]+)/?$ player.php?slug=$1 [L,QSA]
+RewriteRule ^creator/([a-zA-Z0-9\-]+)/?$ creator.php?slug=$1 [L,QSA]
+RewriteRule ^staff/([a-zA-Z0-9\-]+)/?$ staff.php?slug=$1 [L,QSA]
+RewriteRule ^cart/?$ cart.php [L,QSA]
+RewriteRule ^checkout/?$ checkout.php [L,QSA]
+RewriteRule ^thank-you/?$ thank-you.php [L,QSA]
+RewriteRule ^payment-failed/?$ payment-failed.php [L,QSA]
+RewriteRule ^order-tracking/?$ order-tracking.php [L,QSA]
+RewriteRule ^gallery/?$ gallery.php [L,QSA]
+RewriteRule ^partners/?$ partners.php [L,QSA]
+RewriteRule ^top-fans/?$ top-fans.php [L,QSA]
+RewriteRule ^contact/?$ contact.php [L,QSA]
+RewriteRule ^news/?$ news.php [L,QSA]
+RewriteRule ^news/([a-zA-Z0-9\-]+)/?$ news.php?slug=$1 [L,QSA]
+RewriteRule ^privacy/?$ privacy.php [L,QSA]
+RewriteRule ^terms/?$ terms.php [L,QSA]
+RewriteRule ^setup/?$ setup/install.php [L,QSA]
+
+# API Routes
+RewriteRule ^api/contact/?$ api/contact.php [L,QSA]
+RewriteRule ^api/newsletter/?$ api/newsletter.php [L,QSA]
+RewriteRule ^api/notify/?$ api/notify.php [L,QSA]
+RewriteRule ^api/order/?$ api/order.php [L,QSA]
+RewriteRule ^api/wishlist/?$ api/wishlist.php [L,QSA]
+RewriteRule ^api/cart/?$ api/cart.php [L,QSA]
+RewriteRule ^api/search/?$ api/search.php [L,QSA]
+RewriteRule ^api/top-fans/?$ api/top_fans.php [L,QSA]
+
+# Gzip Compression
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/css application/javascript application/json
+</IfModule>
+
+# Browser Caching
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/png "access plus 1 month"
+    ExpiresByType image/jpg "access plus 1 month"
+    ExpiresByType image/jpeg "access plus 1 month"
+    ExpiresByType image/webp "access plus 1 month"
+    ExpiresByType text/css "access plus 1 week"
+    ExpiresByType application/javascript "access plus 1 week"
+</IfModule>

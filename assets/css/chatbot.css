@@ -1,0 +1,1785 @@
+/* ============================================================
+   TG AI Shopping Assistant – Premium Chatbot CSS
+   Black + Gold Glassmorphism Design
+   ============================================================ */
+
+/* ─── Store page: hide scroll-to-top, chatbot takes that role ─
+   chatbot.css is only loaded on store.php, so this only applies
+   to the store page — all other pages are unaffected.           */
+#scroll-top {
+    display: none !important;
+}
+
+/* ─── CSS Custom Properties ──────────────────────────────── */
+:root {
+    --cb-gold:          #F5C542;
+    --cb-gold-dark:     #D5A72B;
+    --cb-gold-glow:     rgba(245, 197, 66, 0.3);
+    --cb-gold-soft:     rgba(245, 197, 66, 0.1);
+    --cb-black:         #0A0A0C;
+    --cb-dark:          #111113;
+    --cb-card:          #141416;
+    --cb-card2:         #1A1A1E;
+    --cb-border:        rgba(245, 197, 66, 0.25);
+    --cb-border-soft:   rgba(255, 255, 255, 0.06);
+    --cb-white:         #FFFFFF;
+    --cb-gray:          #9CA3AF;
+    --cb-gray-dark:     #4B5563;
+    --cb-success:       #10B981;
+    --cb-error:         #EF4444;
+    --cb-blue:          #3B82F6;
+    --cb-purple:        #8B5CF6;
+    --cb-radius:        20px;
+    --cb-radius-sm:     14px;
+    --cb-radius-xs:     8px;
+    --cb-shadow:        0 24px 64px rgba(0,0,0,0.65), 0 0 20px rgba(245,197,66,0.08);
+    --cb-font:          'Inter', 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+    --cb-transition:    all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    --cb-zindex:        99999;
+}
+
+/* ─── Reset within chatbot scope ─────────────────────────── */
+#tg-chatbot-root *,
+#tg-chatbot-root *::before,
+#tg-chatbot-root *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* ─── Floating Launcher Button ───────────────────────────── */
+#tg-chatbot-launcher {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    z-index: var(--cb-zindex);
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: none;
+    background: linear-gradient(135deg, #F5C542 0%, #D5A72B 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    color: #000;
+    box-shadow: 0 8px 24px rgba(245,197,66,0.35);
+    transition: var(--cb-transition);
+    outline: none;
+    animation: cb-breathe 3s ease-in-out infinite;
+    transform-origin: center;
+}
+
+#tg-chatbot-launcher::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, #F5C542, #D5A72B, #FAD05A, #D5A72B, #F5C542);
+    animation: cb-rotate-border 4s linear infinite;
+    z-index: -1;
+    opacity: 0.8;
+}
+
+#tg-chatbot-launcher::after {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border-radius: 50%;
+    background: transparent;
+    border: 2px solid rgba(245,197,66,0.18);
+    animation: cb-pulse-ring 2s ease-out infinite;
+    z-index: -2;
+}
+
+#tg-chatbot-launcher:hover {
+    transform: scale(1.08);
+    box-shadow: 0 10px 32px rgba(245,197,66,0.5), 0 0 40px rgba(245,197,66,0.15);
+}
+
+#tg-chatbot-launcher.is-open {
+    background: linear-gradient(135deg, #1A1A1E 0%, #111113 100%);
+    border: 2px solid var(--cb-gold);
+    box-shadow: 0 6px 24px rgba(245,197,66,0.25);
+    animation: none;
+    color: var(--cb-gold);
+}
+
+#tg-chatbot-launcher.is-open::before {
+    display: none;
+}
+
+/* ─── Notification Badge ──────────────────────────────────── */
+#tg-chat-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    background: linear-gradient(135deg, #EF4444, #DC2626);
+    color: white;
+    font-size: 0.65rem;
+    font-weight: 800;
+    font-family: var(--cb-font);
+    min-width: 22px;
+    height: 22px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 5px;
+    border: 2px solid #0A0A0C;
+    box-shadow: 0 4px 12px rgba(239,68,68,0.5);
+    transition: var(--cb-transition);
+    animation: cb-badge-pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+#tg-chat-badge.hidden { display: none; }
+
+/* ─── Online Dot (launcher) ───────────────────────────────── */
+#tg-chat-online-dot {
+    position: absolute;
+    bottom: 4px;
+    right: 4px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--cb-success);
+    border: 2px solid #0A0A0C;
+    animation: cb-online-pulse 2s ease infinite;
+}
+
+/* ─── Chat Window ─────────────────────────────────────────── */
+#tg-chatbot-window {
+    position: fixed;
+    bottom: 104px;
+    right: 28px;
+    width: 380px;
+    height: 620px;
+    z-index: calc(var(--cb-zindex) - 1);
+    border-radius: var(--cb-radius);
+    background: rgba(10, 10, 12, 0.78);
+    backdrop-filter: blur(30px) saturate(180%);
+    -webkit-backdrop-filter: blur(30px) saturate(180%);
+    border: 1px solid var(--cb-border);
+    box-shadow: var(--cb-shadow);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transform-origin: bottom right;
+    transform: scale(0.9) translateY(20px);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+                opacity 0.25s cubic-bezier(0.23, 1, 0.32, 1);
+    font-family: var(--cb-font);
+}
+
+#tg-chatbot-window.is-open {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+    pointer-events: all;
+}
+
+/* ─── Header ──────────────────────────────────────────────── */
+#tg-chat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: linear-gradient(135deg, rgba(20,20,22,0.98) 0%, rgba(26,26,30,0.95) 100%);
+    border-bottom: 1px solid var(--cb-border);
+    flex-shrink: 0;
+    position: relative;
+    overflow: hidden;
+}
+
+#tg-chat-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--cb-gold), var(--cb-gold-dark), var(--cb-gold), transparent);
+    animation: cb-shimmer 3s linear infinite;
+}
+
+.tg-chat-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #F5C542 0%, #D5A72B 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+    box-shadow: 0 0 16px rgba(245,197,66,0.4);
+    position: relative;
+}
+
+.tg-chat-avatar::after {
+    content: '';
+    position: absolute;
+    bottom: 1px;
+    right: 1px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--cb-success);
+    border: 2px solid #141416;
+    animation: cb-online-pulse 2s ease infinite;
+}
+
+.tg-chat-header-info {
+    flex: 1;
+    margin: 0 12px;
+}
+
+.tg-chat-header-name {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--cb-white);
+    letter-spacing: 0.3px;
+    line-height: 1.2;
+}
+
+.tg-chat-header-status {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.72rem;
+    color: var(--cb-success);
+    font-weight: 500;
+    margin-top: 2px;
+}
+
+.tg-chat-status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--cb-success);
+    animation: cb-online-pulse 2s ease infinite;
+    flex-shrink: 0;
+}
+
+.tg-chat-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.tg-chat-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--cb-border-soft);
+    background: rgba(255,255,255,0.04);
+    color: var(--cb-gray);
+    font-size: 0.75rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--cb-transition);
+    font-family: var(--cb-font);
+}
+
+.tg-chat-btn:hover {
+    background: var(--cb-gold-soft);
+    border-color: var(--cb-border);
+    color: var(--cb-gold);
+    transform: scale(1.1);
+}
+
+/* ─── Messages Area ───────────────────────────────────────── */
+#tg-chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 16px 16px 24px 16px;
+    scroll-behavior: smooth;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    scrollbar-width: none;
+}
+
+#tg-chat-messages::-webkit-scrollbar {
+    display: none;
+}
+
+/* ─── Message Bubbles ─────────────────────────────────────── */
+.tg-msg-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    margin-bottom: 4px;
+    animation: cb-msg-slide-up 0.35s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
+
+.tg-msg-row.user   { flex-direction: row-reverse; }
+.tg-msg-row.bot    { flex-direction: row; }
+
+.tg-msg-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #F5C542, #D5A72B);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    flex-shrink: 0;
+    color: #000;
+}
+
+.tg-msg-bubble {
+    max-width: 75%;
+    padding: 12px 16px;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    font-family: var(--cb-font);
+    position: relative;
+    word-wrap: break-word;
+}
+
+.tg-msg-row.user .tg-msg-bubble {
+    background: linear-gradient(135deg, #F5C542 0%, #D5A72B 100%);
+    color: #000;
+    border-radius: 14px 14px 2px 14px;
+    font-weight: 600;
+}
+
+.tg-msg-row.bot .tg-msg-bubble {
+    background: rgba(22, 22, 26, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    color: var(--cb-white);
+    border-radius: 14px 14px 14px 2px;
+    backdrop-filter: blur(10px);
+}
+
+.tg-msg-bubble strong { color: var(--cb-gold); font-weight: 700; }
+.tg-msg-bubble br + br { display: none; }
+
+/* ─── Welcome Screen ──────────────────────────────────────── */
+#tg-chat-welcome {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 14px 10px 6px;
+    animation: cb-fade-up 0.5s ease forwards;
+}
+
+.tg-welcome-emoji {
+    font-size: 2.4rem;
+    margin-bottom: 6px;
+    animation: cb-bounce 1s ease infinite;
+}
+
+.tg-welcome-title {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--cb-white);
+    line-height: 1.2;
+    margin-bottom: 4px;
+    letter-spacing: -0.3px;
+}
+
+.tg-welcome-sub {
+    font-size: 0.78rem;
+    color: var(--cb-gray);
+    margin-bottom: 14px;
+    line-height: 1.4;
+    max-width: 280px;
+}
+
+/* ─── Primary Quick Actions ──────────────────────────────── */
+.tg-primary-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    margin-bottom: 12px;
+}
+
+.tg-primary-btn {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--cb-border);
+    background: linear-gradient(135deg, rgba(245, 197, 66, 0.15) 0%, rgba(213, 167, 43, 0.05) 100%);
+    color: var(--cb-gold);
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: var(--cb-transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: var(--cb-font);
+}
+
+.tg-primary-btn:hover {
+    background: linear-gradient(135deg, #F5C542 0%, #D5A72B 100%);
+    color: #000;
+    box-shadow: 0 4px 15px var(--cb-gold-glow);
+    transform: translateY(-1px);
+}
+
+.tg-primary-btn i {
+    font-size: 0.9rem;
+}
+
+/* ─── More Actions Collapsible ────────────────────────────── */
+.tg-more-actions-wrapper {
+    width: 100%;
+    margin-bottom: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.tg-more-btn {
+    background: transparent;
+    border: none;
+    color: var(--cb-gray);
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 4px 10px;
+    transition: var(--cb-transition);
+    font-family: var(--cb-font);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.tg-more-btn:hover {
+    color: var(--cb-gold);
+}
+
+.tg-more-container {
+    width: 100%;
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition: max-height 0.35s ease, opacity 0.3s ease, padding 0.3s ease;
+}
+
+.tg-more-container.expanded {
+    max-height: 250px;
+    opacity: 1;
+    padding-top: 8px;
+}
+
+.tg-more-chips-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    padding: 4px 8px;
+}
+
+.tg-compact-chip {
+    background: rgba(26, 26, 30, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 24px;
+    padding: 8px 16px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--cb-white);
+    cursor: pointer;
+    transition: var(--cb-transition);
+    font-family: var(--cb-font);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.tg-compact-chip:hover {
+    border-color: var(--cb-gold);
+    color: var(--cb-gold);
+    background: var(--cb-gold-soft);
+    transform: scale(1.03) translateY(-1px);
+    box-shadow: 0 4px 12px var(--cb-gold-glow);
+}
+
+/* ─── Trending Products Horizontal Slider ──────────────────── */
+.tg-trending-section {
+    width: 100%;
+    margin-bottom: 16px;
+    text-align: left;
+}
+
+.tg-trending-title {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--cb-white);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    padding-left: 2px;
+}
+
+.tg-trending-slider {
+    display: flex;
+    overflow-x: auto;
+    gap: 10px;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 6px;
+    scrollbar-width: none;
+}
+
+.tg-trending-slider::-webkit-scrollbar {
+    display: none;
+}
+
+.tg-trending-card {
+    flex: 0 0 145px;
+    scroll-snap-align: start;
+    background: rgba(20, 20, 22, 0.8);
+    border: 1px solid var(--cb-border-soft);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    transition: var(--cb-transition);
+}
+
+.tg-trending-card:hover {
+    border-color: var(--cb-border);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(245, 197, 66, 0.08);
+}
+
+.tg-trending-img-wrap {
+    width: 100%;
+    height: 105px;
+    background: #161618;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.tg-trending-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.tg-trending-card:hover img {
+    transform: scale(1.06);
+}
+
+.tg-trending-info {
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    justify-content: space-between;
+}
+
+.tg-trending-name {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--cb-white);
+    line-height: 1.3;
+    margin-bottom: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tg-trending-rating-row {
+    margin-bottom: 4px;
+}
+
+.tg-trending-price-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 6px;
+}
+
+.tg-trending-price {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--cb-gold);
+}
+
+.tg-trending-btn {
+    display: block;
+    width: 100%;
+    padding: 5px 0;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 6px;
+    color: var(--cb-white);
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: var(--cb-transition);
+}
+
+.tg-trending-card:hover .tg-trending-btn {
+    background: linear-gradient(135deg, #F5C542 0%, #D5A72B 100%);
+    color: #000;
+    border-color: var(--cb-gold);
+}
+
+.tg-slider-loading {
+    font-size: 0.72rem;
+    color: var(--cb-gray);
+    padding: 20px;
+    text-align: center;
+    width: 100%;
+}
+
+/* ─── Popular Questions ───────────────────────────────────── */
+.tg-faq-section {
+    width: 100%;
+    text-align: left;
+    margin-top: 4px;
+}
+
+.tg-faq-section-title {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--cb-white);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    padding-left: 2px;
+}
+
+.tg-faq-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.tg-faq-chip {
+    background: rgba(26, 26, 30, 0.5);
+    border: 1px solid var(--cb-border-soft);
+    border-radius: 16px;
+    padding: 6px 12px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--cb-gray);
+    cursor: pointer;
+    transition: var(--cb-transition);
+    font-family: var(--cb-font);
+}
+
+.tg-faq-chip:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: var(--cb-gold);
+    color: var(--cb-gold);
+    transform: translateY(-1px);
+}
+
+/* ─── Product Cards ───────────────────────────────────────── */
+.tg-products-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+}
+
+/* Individual recommended product row */
+.tg-msg-row.product-recommendation-row {
+    margin-bottom: 12px;
+}
+
+.tg-product-card {
+    background: rgba(22, 22, 26, 0.95);
+    border: 1px solid var(--cb-border-soft);
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: var(--cb-transition);
+    cursor: pointer;
+    position: relative;
+    width: 100%;
+}
+
+.tg-product-card:hover {
+    border-color: var(--cb-border);
+    box-shadow: 0 8px 24px rgba(245,197,66,0.15);
+    transform: translateY(-2px);
+}
+
+.tg-product-top-row {
+    display: flex;
+    flex-direction: row;
+    gap: 12px;
+    width: 100%;
+    align-items: flex-start;
+}
+
+.tg-product-img-wrap {
+    width: 90px;
+    height: 90px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    background: #1A1A1E;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.tg-product-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+    border-radius: 12px;
+}
+
+.tg-product-card:hover .tg-product-img-wrap img {
+    transform: scale(1.04);
+}
+
+.tg-product-info-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.tg-product-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--cb-white);
+    line-height: 1.3;
+    max-height: 2.6em;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+.tg-product-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tg-product-price-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.tg-price-main {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--cb-gold);
+    font-family: var(--cb-font);
+}
+
+.tg-price-original {
+    font-size: 0.85rem;
+    color: var(--cb-gray);
+    text-decoration: line-through;
+}
+
+.tg-price-badge {
+    font-size: 0.7rem;
+    background: #EF4444;
+    color: white;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 800;
+}
+
+.tg-product-sizes {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+
+.tg-size-tag {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--cb-gray);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-family: var(--cb-font);
+}
+
+.tg-product-btns {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+}
+
+.tg-btn-view, .tg-btn-cart {
+    flex: 1;
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: var(--cb-font);
+    transition: var(--cb-transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-decoration: none;
+    height: 38px;
+}
+
+.tg-btn-view {
+    border: 1px solid var(--cb-border);
+    background: transparent;
+    color: var(--cb-gold);
+}
+
+.tg-btn-view:hover {
+    background: var(--cb-gold-soft);
+    transform: scale(1.03) translateY(-1px);
+    box-shadow: 0 4px 12px var(--cb-gold-glow);
+}
+
+.tg-btn-cart {
+    border: none;
+    background: linear-gradient(135deg, #F5C542, #D5A72B);
+    color: #000;
+}
+
+.tg-btn-cart:hover {
+    transform: scale(1.03) translateY(-1px);
+    box-shadow: 0 4px 12px var(--cb-gold-glow);
+}
+
+.tg-stock-badge {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+
+.tg-in-stock   { background: rgba(16,185,129,0.12); color: #10B981; }
+.tg-out-stock  { background: rgba(239,68,68,0.12);  color: #EF4444; }
+
+/* ─── Order Status Card ───────────────────────────────────── */
+.tg-order-card {
+    background: rgba(20,20,22,0.9);
+    border-radius: var(--cb-radius-sm);
+    border: 1px solid var(--cb-border-soft);
+    padding: 14px;
+    width: 100%;
+    animation: cb-fade-up 0.3s ease forwards;
+}
+
+.tg-order-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.tg-order-num {
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: var(--cb-gold);
+    letter-spacing: 1px;
+}
+
+.tg-order-status-pill {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    background: rgba(255,255,255,0.05);
+}
+
+.tg-order-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    padding: 5px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+
+.tg-order-row:last-child { border-bottom: none; }
+.tg-order-label { color: var(--cb-gray); }
+.tg-order-value { color: var(--cb-white); font-weight: 600; }
+
+/* ─── Coupon Cards ────────────────────────────────────────── */
+.tg-coupon-card {
+    background: rgba(20,20,22,0.85);
+    border: 1px solid var(--cb-border);
+    border-radius: var(--cb-radius-xs);
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: var(--cb-transition);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+}
+
+.tg-coupon-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 4px;
+    background: var(--cb-gold);
+}
+
+.tg-coupon-card:hover {
+    border-color: var(--cb-gold);
+    background: var(--cb-gold-soft);
+    transform: translateX(3px);
+}
+
+.tg-coupon-code {
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: var(--cb-gold);
+    font-family: 'Courier New', monospace;
+    letter-spacing: 1px;
+    background: var(--cb-gold-soft);
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px dashed rgba(245,197,66,0.4);
+}
+
+.tg-coupon-info { flex: 1; min-width: 0; }
+
+.tg-coupon-discount {
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: var(--cb-white);
+    margin-bottom: 2px;
+}
+
+.tg-coupon-desc {
+    font-size: 0.68rem;
+    color: var(--cb-gray);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tg-coupon-copy {
+    background: transparent;
+    border: 1px solid var(--cb-border);
+    color: var(--cb-gray);
+    font-size: 0.65rem;
+    padding: 4px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: var(--cb-font);
+    transition: var(--cb-transition);
+}
+
+.tg-coupon-copy:hover {
+    background: var(--cb-gold);
+    color: #000;
+    border-color: var(--cb-gold);
+}
+
+/* ─── FAQ Answers ─────────────────────────────────────────── */
+.tg-faq-item {
+    background: rgba(20,20,22,0.85);
+    border: 1px solid var(--cb-border-soft);
+    border-radius: var(--cb-radius-xs);
+    padding: 12px 14px;
+    margin-bottom: 6px;
+    animation: cb-fade-up 0.3s ease forwards;
+}
+
+.tg-faq-question {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--cb-gold);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+}
+
+.tg-faq-answer {
+    font-size: 0.78rem;
+    color: var(--cb-white);
+    line-height: 1.55;
+}
+
+/* ─── Collapsible Size Card ───────────────────────────────── */
+.tg-size-card.collapsible {
+    cursor: default;
+    background: rgba(20,20,22,0.9);
+    border: 1px solid var(--cb-border);
+    border-radius: var(--cb-radius-sm);
+    padding: 14px;
+    width: 100%;
+}
+
+.tg-size-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    padding: 2px 0;
+}
+
+.tg-size-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--cb-gold);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.tg-size-toggle-arrow {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--cb-gold);
+    transition: var(--cb-transition);
+    background: rgba(245, 197, 66, 0.12);
+    padding: 3px 10px;
+    border-radius: 12px;
+}
+
+.tg-size-toggle-arrow:hover {
+    background: var(--cb-gold);
+    color: #000;
+}
+
+.tg-size-inputs-wrapper {
+    max-height: 500px;
+    opacity: 1;
+    overflow: hidden;
+    transition: max-height 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.2s ease, padding 0.3s ease;
+    padding-top: 10px;
+}
+
+.tg-size-inputs-wrapper.collapsed {
+    max-height: 0;
+    opacity: 0;
+    padding-top: 0;
+    pointer-events: none;
+}
+
+.tg-size-inputs {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.tg-size-input-row {
+    display: flex;
+    gap: 8px;
+}
+
+.tg-size-input {
+    flex: 1;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--cb-border-soft);
+    border-radius: 8px;
+    padding: 8px 12px;
+    color: var(--cb-white);
+    font-size: 0.8rem;
+    font-family: var(--cb-font);
+    outline: none;
+    transition: var(--cb-transition);
+}
+
+.tg-size-input:focus {
+    border-color: var(--cb-gold);
+    box-shadow: 0 0 0 3px rgba(245,197,66,0.1);
+}
+
+.tg-size-input::placeholder { color: var(--cb-gray-dark); }
+
+.tg-fit-options {
+    display: flex;
+    gap: 6px;
+}
+
+.tg-fit-option {
+    flex: 1;
+    padding: 7px 4px;
+    border-radius: 8px;
+    border: 1px solid var(--cb-border-soft);
+    background: transparent;
+    color: var(--cb-gray);
+    font-size: 0.68rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: var(--cb-font);
+    transition: var(--cb-transition);
+    text-align: center;
+}
+
+.tg-fit-option.selected, .tg-fit-option:hover {
+    background: var(--cb-gold);
+    color: #000;
+    border-color: var(--cb-gold);
+}
+
+.tg-size-submit {
+    width: 100%;
+    padding: 10px;
+    border-radius: 10px;
+    border: none;
+    background: linear-gradient(135deg, #F5C542, #D5A72B);
+    color: #000;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: var(--cb-font);
+    transition: var(--cb-transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.tg-size-submit:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(245,197,66,0.4);
+}
+
+/* ─── Cart Items ──────────────────────────────────────────── */
+.tg-cart-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    background: rgba(26,26,30,0.8);
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.05);
+    margin-bottom: 6px;
+    font-size: 0.78rem;
+}
+
+.tg-cart-name { color: var(--cb-white); font-weight: 600; flex: 1; }
+.tg-cart-meta { color: var(--cb-gray); font-size: 0.68rem; }
+.tg-cart-price { color: var(--cb-gold); font-weight: 700; }
+
+/* ─── Input Prompt Card ───────────────────────────────────── */
+.tg-input-prompt {
+    background: var(--cb-gold-soft);
+    border: 1px solid var(--cb-border);
+    border-radius: var(--cb-radius-xs);
+    padding: 12px;
+    font-size: 0.8rem;
+    color: var(--cb-gold);
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+/* ─── Typing Indicator ────────────────────────────────────── */
+#tg-typing-indicator {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+}
+
+.tg-typing-dots {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(26,26,30,0.9);
+    border: 1px solid var(--cb-border-soft);
+    border-radius: 14px;
+    padding: 10px 14px;
+}
+
+.tg-typing-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--cb-gold);
+    opacity: 0.4;
+    animation: cb-typing 1.4s ease infinite;
+}
+
+.tg-typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.tg-typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+/* ─── Skeleton Loaders ────────────────────────────────────── */
+.tg-skeleton {
+    background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.04) 75%);
+    background-size: 200% 100%;
+    animation: cb-skeleton 1.5s infinite;
+    border-radius: 6px;
+}
+
+/* ─── Input Area ──────────────────────────────────────────── */
+#tg-chat-input-area {
+    padding: 14px 16px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    background: rgba(10,10,12,0.95);
+    flex-shrink: 0;
+}
+
+.tg-chat-input-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(26,26,30,0.85);
+    border: 1px solid var(--cb-border-soft);
+    border-radius: 24px;
+    padding: 6px 14px;
+    transition: var(--cb-transition);
+}
+
+.tg-chat-input-row:focus-within {
+    border-color: var(--cb-border);
+    box-shadow: 0 0 0 3px rgba(245,197,66,0.08);
+}
+
+#tg-chat-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--cb-white);
+    font-size: 0.85rem;
+    font-family: var(--cb-font);
+    resize: none;
+    max-height: 80px;
+    min-height: 36px;
+    line-height: 1.4;
+    padding: 8px 0;
+    overflow-y: auto;
+}
+
+#tg-chat-input::placeholder { color: var(--cb-gray-dark); }
+
+#tg-chat-input::-webkit-scrollbar { width: 2px; }
+#tg-chat-input::-webkit-scrollbar-thumb { background: rgba(245,197,66,0.3); }
+
+.tg-input-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    flex-shrink: 0;
+    transition: var(--cb-transition);
+    font-family: var(--cb-font);
+}
+
+#tg-voice-btn {
+    background: rgba(255,255,255,0.04);
+    color: var(--cb-gray);
+}
+
+#tg-voice-btn:hover, #tg-voice-btn.recording {
+    background: rgba(239,68,68,0.15);
+    color: #EF4444;
+}
+
+#tg-voice-btn.recording { animation: cb-record-pulse 1s ease infinite; }
+
+#tg-send-btn {
+    background: linear-gradient(135deg, #F5C542, #D5A72B);
+    color: #000;
+}
+
+#tg-send-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 14px rgba(245,197,66,0.4);
+}
+
+#tg-send-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.tg-input-hint {
+    font-size: 0.6rem;
+    color: var(--cb-gray-dark);
+    text-align: center;
+    margin-top: 5px;
+}
+
+/* ─── Greeting Popup ──────────────────────────────────────── */
+#tg-chat-popup {
+    position: fixed;
+    bottom: 112px;
+    right: 28px;
+    z-index: calc(var(--cb-zindex) - 2);
+    background: rgba(20,20,22,0.95);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--cb-border);
+    border-radius: 16px;
+    padding: 12px 16px;
+    max-width: 260px;
+    box-shadow: 0 16px 48px rgba(0,0,0,0.5);
+    animation: cb-popup-in 0.5s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+    cursor: pointer;
+    font-family: var(--cb-font);
+}
+
+#tg-chat-popup::after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    right: 26px;
+    width: 16px;
+    height: 16px;
+    background: rgba(20,20,22,0.95);
+    border-right: 1px solid var(--cb-border);
+    border-bottom: 1px solid var(--cb-border);
+    transform: rotate(45deg);
+}
+
+.tg-popup-close {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    background: none;
+    border: none;
+    color: var(--cb-gray-dark);
+    cursor: pointer;
+    font-size: 0.75rem;
+    font-family: var(--cb-font);
+    padding: 2px 4px;
+}
+
+.tg-popup-text {
+    font-size: 0.8rem;
+    color: var(--cb-white);
+    line-height: 1.5;
+    font-weight: 500;
+    padding-right: 16px;
+}
+
+.tg-popup-emoji { margin-right: 5px; }
+
+#tg-chat-popup.hidden { display: none; }
+
+/* ─── Scrollbar utility ───────────────────────────────────── */
+.tg-content-scroll {
+    overflow-y: auto;
+    max-height: 300px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.tg-content-scroll::-webkit-scrollbar { width: 3px; }
+.tg-content-scroll::-webkit-scrollbar-thumb { background: rgba(245,197,66,0.3); border-radius: 2px; }
+
+/* ─── Timestamp ───────────────────────────────────────────── */
+.tg-msg-time {
+    font-size: 0.58rem;
+    color: var(--cb-gray-dark);
+    margin-top: 3px;
+    text-align: right;
+}
+
+.tg-msg-row.bot .tg-msg-time { text-align: left; }
+
+/* ─── Dividers ────────────────────────────────────────────── */
+.tg-section-divider {
+    font-size: 0.65rem;
+    color: var(--cb-gray-dark);
+    text-align: center;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0;
+}
+
+.tg-section-divider::before,
+.tg-section-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(255,255,255,0.06);
+}
+
+/* ─── Star Rating ─────────────────────────────────────────── */
+.tg-stars {
+    display: flex;
+    align-items: center;
+    gap: 1px;
+    font-size: 0.6rem;
+    color: var(--cb-gold);
+}
+
+/* ─── Size Result ─────────────────────────────────────────── */
+.tg-size-result {
+    background: linear-gradient(135deg, rgba(245,197,66,0.12), rgba(245,197,66,0.05));
+    border: 2px solid var(--cb-gold);
+    border-radius: var(--cb-radius-sm);
+    padding: 16px;
+    text-align: center;
+    animation: cb-fade-up 0.3s ease forwards;
+}
+
+.tg-size-result-label {
+    font-size: 0.75rem;
+    color: var(--cb-gray);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+}
+
+.tg-size-result-value {
+    font-size: 3rem;
+    font-weight: 900;
+    color: var(--cb-gold);
+    line-height: 1;
+    margin-bottom: 6px;
+}
+
+.tg-size-result-note {
+    font-size: 0.7rem;
+    color: var(--cb-gray);
+    line-height: 1.4;
+}
+
+/* ─── Message actions (copy, thumbs) ─────────────────────── */
+.tg-msg-actions {
+    display: none;
+    gap: 4px;
+    margin-top: 4px;
+}
+
+.tg-msg-row:hover .tg-msg-actions { display: flex; }
+
+.tg-msg-action-btn {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 6px;
+    color: var(--cb-gray-dark);
+    font-size: 0.6rem;
+    padding: 2px 6px;
+    cursor: pointer;
+    transition: var(--cb-transition);
+    font-family: var(--cb-font);
+    display: flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.tg-msg-action-btn:hover {
+    background: var(--cb-gold-soft);
+    color: var(--cb-gold);
+    border-color: var(--cb-border);
+}
+
+/* ─── Error State ─────────────────────────────────────────── */
+.tg-error-msg {
+    background: rgba(239,68,68,0.1);
+    border: 1px solid rgba(239,68,68,0.25);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.78rem;
+    color: #FCA5A5;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* ─── Animations ──────────────────────────────────────────── */
+@keyframes cb-breathe {
+    0%, 100% { box-shadow: 0 8px 32px rgba(245,197,66,0.4), 0 0 0 0 rgba(245,197,66,0.3); }
+    50%       { box-shadow: 0 8px 40px rgba(245,197,66,0.6), 0 0 0 12px rgba(245,197,66,0); }
+}
+
+@keyframes cb-rotate-border {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+}
+
+@keyframes cb-pulse-ring {
+    0%   { transform: scale(1);    opacity: 0.8; }
+    70%  { transform: scale(1.3);  opacity: 0; }
+    100% { transform: scale(1.3);  opacity: 0; }
+}
+
+@keyframes cb-online-pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%       { opacity: 0.6; transform: scale(0.85); }
+}
+
+@keyframes cb-msg-in {
+    from { opacity: 0; transform: translateY(10px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes cb-fade-up {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cb-bounce {
+    0%, 100% { transform: translateY(0); }
+    50%       { transform: translateY(-6px); }
+}
+
+@keyframes cb-typing {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+    30%            { transform: translateY(-6px); opacity: 1; }
+}
+
+@keyframes cb-skeleton {
+    from { background-position: 200% 0; }
+    to   { background-position: -200% 0; }
+}
+
+@keyframes cb-badge-pop {
+    from { transform: scale(0); }
+    to   { transform: scale(1); }
+}
+
+@keyframes cb-shimmer {
+    from { background-position: -200% center; }
+    to   { background-position: 200% center; }
+}
+
+@keyframes cb-popup-in {
+    from { opacity: 0; transform: translateY(20px) scale(0.95); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes cb-record-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.4); }
+    50%       { box-shadow: 0 0 0 6px rgba(239,68,68,0); }
+}
+
+/* ─── Mobile Responsive ───────────────────────────────────── */
+@media (max-width: 640px) {
+    #tg-chatbot-launcher {
+        bottom: 20px;
+        right: 16px;
+        width: 60px;
+        height: 60px;
+        font-size: 1.4rem;
+    }
+
+    #tg-chatbot-window {
+        bottom: 0 !important;
+        right: 0 !important;
+        left: 0 !important;
+        width: 100% !important;
+        height: 85vh !important;
+        height: 85dvh !important;
+        border-radius: var(--cb-radius) var(--cb-radius) 0 0 !important;
+        transform-origin: bottom center;
+        border-left: none;
+        border-right: none;
+        border-bottom: none;
+        box-shadow: 0 -8px 32px rgba(0,0,0,0.5);
+    }
+
+    #tg-chat-popup {
+        right: 16px;
+        bottom: 96px;
+        max-width: calc(100vw - 32px);
+    }
+}
+
+@media (max-width: 380px) {
+    .tg-more-chips-grid { gap: 4px; }
+    .tg-compact-chip { padding: 5px 10px; font-size: 0.68rem; }
+}
+
+/* ─── Dark mode override compatibility ───────────────────── */
+@media (prefers-color-scheme: dark) {
+    #tg-chatbot-window { background: rgba(8, 8, 10, 0.95); }
+}
+
+/* ─── Trending Questions Section ───────────────────────────── */
+.tg-trending-questions-section {
+    width: 100%;
+    margin-bottom: 16px;
+    text-align: left;
+}
+
+.tg-section-title {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--cb-white);
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    padding-left: 2px;
+}
+
+.tg-trending-chips-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.tg-trending-chip {
+    background: rgba(26, 26, 30, 0.7);
+    border: 1px solid var(--cb-border-soft);
+    border-radius: 20px;
+    padding: 7px 13px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--cb-gray);
+    cursor: pointer;
+    transition: var(--cb-transition);
+    font-family: var(--cb-font);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.tg-trending-chip:hover {
+    background: var(--cb-gold-soft);
+    border-color: var(--cb-gold);
+    color: var(--cb-gold);
+    transform: scale(1.03) translateY(-1px);
+    box-shadow: 0 4px 12px var(--cb-gold-glow);
+}
+
+/* ─── Suggested Questions Section ────────────────────────── */
+.tg-suggested-questions-row {
+    margin-left: 44px; /* Align under the chat bubbles */
+    margin-top: 4px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-self: flex-start;
+    width: calc(100% - 44px);
+    animation: cb-fade-up 0.3s ease forwards;
+}
+
+.tg-suggested-title {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--cb-gray-dark);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.tg-suggested-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.tg-suggested-chip {
+    background: rgba(245, 197, 66, 0.08);
+    border: 1px solid var(--cb-border);
+    border-radius: 16px;
+    padding: 6px 12px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--cb-gold);
+    cursor: pointer;
+    transition: var(--cb-transition);
+    font-family: var(--cb-font);
+}
+
+.tg-suggested-chip:hover {
+    background: var(--cb-gold);
+    color: #000;
+    transform: scale(1.03) translateY(-1px);
+    box-shadow: 0 4px 10px var(--cb-gold-glow);
+}
+
+/* ─── FAQ Accordion Section ──────────────────────────────── */
+.tg-faq-accordion-section {
+    width: 100%;
+    margin-top: 12px;
+    text-align: left;
+}
+
+.tg-faq-accordion {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.tg-faq-item {
+    background: rgba(20, 20, 22, 0.65);
+    border: 1px solid var(--cb-border-soft);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: var(--cb-transition);
+}
+
+.tg-faq-item[open] {
+    border-color: var(--cb-border);
+    background: rgba(20, 20, 22, 0.9);
+}
+
+.tg-faq-summary {
+    padding: 12px 14px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--cb-white);
+    cursor: pointer;
+    user-select: none;
+    outline: none;
+    transition: var(--cb-transition);
+    list-style: none; /* Hide default marker */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.tg-faq-summary::-webkit-details-marker {
+    display: none; /* Hide default marker Chrome/Safari */
+}
+
+.tg-faq-summary::after {
+    content: '▾';
+    font-size: 0.8rem;
+    color: var(--cb-gray);
+    transition: transform 0.2s ease;
+}
+
+.tg-faq-item[open] .tg-faq-summary::after {
+    transform: rotate(180deg);
+    color: var(--cb-gold);
+}
+
+.tg-faq-summary:hover {
+    color: var(--cb-gold);
+}
+
+.tg-faq-content {
+    padding: 0 14px 12px;
+    font-size: 0.74rem;
+    color: var(--cb-gray);
+    line-height: 1.45;
+}

@@ -1,0 +1,10 @@
+User-agent: *
+Disallow: /api/
+Disallow: /config/
+Disallow: /setup/
+Disallow: /includes/
+Disallow: /vendor/
+Allow: /assets/
+Allow: /
+
+Sitemap: https://totalgamingesports.com/sitemap.xml
